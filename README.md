@@ -112,3 +112,21 @@ Every script writes its pre-change state to the backup folder before editing any
 ## Code layout
 
 Each script is organized in this order: privilege check, private backup/log setup, shared status helpers, competition-specific configuration, then named audit/hardening sections and a final verification pass. `# NOTE:` comments above major sections describe the purpose and call out common risks. Keep Windows 10/11 and Debian/Mint counterparts aligned when making shared changes, but test each platform independently.
+
+# CYBERPATRIOT-HQ read-only audit toolkit
+
+The repository also includes an independent, read-only auditing application:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip install -e .
+python 06-MASTER-SCRIPTS/master.py --help
+python 06-MASTER-SCRIPTS/master.py --scan all --format html --output 10-REPORTS
+```
+
+The audit toolkit inventories users, services, firewall state, software,
+network configuration, permissions, and security configuration. It does not
+apply remediation. The separate hardening scripts remain opt-in tools that
+may change system state and require elevated privileges.

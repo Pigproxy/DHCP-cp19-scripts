@@ -91,20 +91,28 @@ fi
 warn "Do not overwrite PAM files blindly; exact distro/version/scoring requirements vary."
 
 step "FIREWALL"
-if command -v ufw >/dev/null; then
-    ufw default deny incoming
-    ufw default allow outgoing
-    ufw logging on
-    ufw --force enable
-    ufw status verbose
-elif command -v nft >/dev/null; then
-    nft list ruleset
-    warn "nftables exists. Do not replace an existing ruleset blindly; preserve required scoring/network services."
-elif command -v iptables >/dev/null; then
-    iptables -L -n -v
-    warn "iptables exists but no UFW/nftables wrapper was selected."
+if [ "${APPLY_UFW_HARDENING:-0}" = "1" ]; then
+    if command -v ufw >/dev/null; then
+        ufw default deny incoming
+        ufw default allow outgoing
+        ufw logging on
+        ufw --force enable
+        ufw status verbose
+    elif command -v nft >/dev/null; then
+        nft list ruleset
+        warn "nftables exists. Do not replace an existing ruleset blindly; preserve required scoring/network services."
+    elif command -v iptables >/dev/null; then
+        iptables -L -n -v
+        warn "iptables exists but no UFW/nftables wrapper was selected."
+    else
+        warn "No recognized firewall command found."
+    fi
 else
-    warn "No recognized firewall command found."
+    warn "UFW hardening is opt-in. Set APPLY_UFW_HARDENING=1 only after reviewing required services and adding required allow rules."
+    if command -v ufw >/dev/null; then ufw status verbose 2>&1 || true
+    elif command -v nft >/dev/null; then nft list ruleset 2>&1 || true
+    elif command -v iptables >/dev/null; then iptables -L -n -v 2>&1 || true
+    fi
 fi
 
 step "SSH"
